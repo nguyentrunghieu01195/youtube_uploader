@@ -9,6 +9,10 @@ Trang đăng video thủ công. Trình duyệt gửi MP4 trực tiếp đến Yo
 3. Trong Vercel, thêm biến môi trường `GOOGLE_CLIENT_ID` bằng Client ID công khai rồi triển khai lại. Chỉ cần Client ID. Giữ Client Secret và tệp đăng nhập của ứng dụng chạy trên máy trong cấu hình riêng.
 4. Mở website và bấm **Kết nối thêm kênh**. Lặp lại cho mỗi kênh muốn sử dụng. Khi Google hỏi, chọn đúng tài khoản và kênh tương ứng.
 
+## Video trên kênh
+
+Sau khi chọn kênh, mở **Video trên kênh**. Danh sách xếp thời gian giảm dần, dùng lịch công khai cho video đã hẹn, thời gian công khai cho video công khai và thời gian tải lên cho video còn lại. Dùng **Làm mới** để cập nhật thay đổi từ YouTube Studio.
+
 ## Đăng video
 
 1. Chọn **Kênh nhận video** trong các kênh đã cấp quyền. Danh sách phát được lấy từ kênh đã chọn. Phiên kết nối nằm trong tab hiện tại, nên khi tải lại trang bạn cần kết nối lại.

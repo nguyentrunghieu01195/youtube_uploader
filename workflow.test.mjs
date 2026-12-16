@@ -48,3 +48,41 @@ test('khôi phục đoạn tải rồi gắn bìa, danh sách phát và công kh
     '/youtube/v3/videos GET','/youtube/v3/videos PUT'
   ]);
 });
+
+test('đọc toàn bộ các trang của kênh và xếp thời gian giảm dần',async ()=>{
+  const {readChannelVideos}=await import('./public/channel-videos.js');
+  const channel={id:'channel-a'};
+  const dates={public:'2026-12-05T06:00:00Z',private:'2026-12-18T07:00:00Z',
+    future:'2026-12-01T12:00:00Z',missing:'2026-12-15T10:00:00Z'};
+  const video=(id,privacyStatus,when,publishAt)=>({id,snippet:{
+    channelId:channel.id,title:id,publishedAt:when},status:{privacyStatus,publishAt}});
+  const pages=[];
+  const request=async url=>{
+    const path=new URL(url);
+    const params=path.searchParams;
+    if(path.pathname.endsWith('/channels')) return {data:{items:[
+      {id:'channel-b',contentDetails:{relatedPlaylists:{uploads:'other'}}},
+      {id:channel.id,contentDetails:{relatedPlaylists:{uploads:'correct'}}}
+    ]}};
+    if(path.pathname.endsWith('/playlistItems')) {
+      assert.equal(params.get('playlistId'),'correct');
+      const previous=params.get('pageToken');
+      pages.push(previous);
+      const ids=previous ? ['future','private','missing'] : ['public','private'];
+      return {data:{items:ids.map(videoId=>({contentDetails:{videoId},snippet:{publishedAt:dates[videoId]}})),
+        nextPageToken:previous ? undefined : 'next'}};
+    }
+    const ids=params.get('id').split(',');
+    if(ids.includes('future')) {
+      assert.ok(!ids.includes('private'));
+      return {data:{items:[video('future','private',dates.future,'2027-01-03T12:00:00Z')]}};
+    }
+    return {data:{items:[video('public','public','2026-12-20T08:00:00Z'),video('private','private',dates.private)]}};
+  };
+  const result=await readChannelVideos(channel,request,undefined,Date.parse('2026-12-16'));
+  assert.deepEqual(pages,[null,'next']);
+  assert.deepEqual(result.videos.map(item=>[item.id,item.dateType]),[
+    ['future','Hẹn công khai'],['public','Đã công khai'],['private','Đã tải lên']
+  ]);
+  assert.equal(result.missing,1);
+});

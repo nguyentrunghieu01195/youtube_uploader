@@ -19,6 +19,7 @@
     <button type="button" id="connect">Kết nối thêm kênh</button>
   </div>
   <p id="channel-status" class="hint" role="status">Kết nối tài khoản Google rồi chọn kênh nhận video.</p>
+  <a id="channel-videos-link" href="#channel-videos" hidden>Xem video trên kênh ↓</a>
 </section>
 <form id="upload" hidden>
   <section>
@@ -59,6 +60,23 @@
     <a id="studio" hidden target="_blank" rel="noopener noreferrer">Mở video trong YouTube Studio ↗</a>
   </footer>
 </form>
+<section id="channel-videos" class="channel-video-panel" aria-labelledby="channel-videos-title" hidden>
+  <div class="video-heading"><h2 id="channel-videos-title">Video trên kênh</h2><button type="button" id="channel-videos-refresh">Làm mới</button></div>
+  <p id="channel-videos-status" class="hint" role="status"></p>
+  <div id="channel-videos-list" hidden>
+    <div class="video-table">
+      <table>
+        <thead><tr><th scope="col">Video</th><th scope="col" aria-sort="descending">Thời gian ↓</th><th scope="col">Trạng thái</th></tr></thead>
+        <tbody id="channel-videos-rows"></tbody>
+      </table>
+    </div>
+    <div class="video-pages">
+      <button type="button" id="channel-videos-prev">Trang trước</button>
+      <span id="channel-videos-page" class="hint" aria-live="polite"></span>
+      <button type="button" id="channel-videos-next">Trang sau</button>
+    </div>
+  </div>
+</section>
 <dialog id="review"><h2>Xác nhận tải lên</h2><p id="review-text"></p><form method="dialog"><button value="cancel" autofocus>Quay lại</button> <button value="upload">Tải lên YouTube</button></form></dialog>
 </main>
 </body>

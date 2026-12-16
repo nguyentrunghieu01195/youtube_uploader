@@ -5,7 +5,12 @@ const chunkSize = 8 * 1024 * 1024;
 export function googleRequest(accessToken, url, options = {}) {
   return new Promise((resolve,reject) => {
     const xhr = new XMLHttpRequest();
-    const {method = 'GET', body, headers = {}, progress} = options;
+    const {method = 'GET', body, headers = {}, progress, signal} = options;
+    if (signal?.aborted) return reject(signal.reason);
+    const abort = () => xhr.abort();
+    signal?.addEventListener('abort',abort,{once:true});
+    xhr.onloadend = () => signal?.removeEventListener('abort',abort);
+    xhr.onabort = () => reject(signal?.reason || Error('Yêu cầu đã dừng.'));
     xhr.open(method,url);
     xhr.setRequestHeader('Authorization','Bearer ' + accessToken);
     for (const [name,value] of Object.entries(headers)) xhr.setRequestHeader(name,value);

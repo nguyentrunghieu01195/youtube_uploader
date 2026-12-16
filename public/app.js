@@ -1,4 +1,5 @@
 import {clientId} from './config.js';
+import {readChannelVideos} from './channel-videos.js';
 import {metadata} from './metadata.js';
 import {endpoint,googleRequest,sendVideo} from './youtube.js';
 
@@ -12,6 +13,10 @@ const channels = new Map();
 let channel;
 let connecting = false;
 let loadingOptions = false;
+let listRequest;
+let channelList = [];
+let listPage = 0;
+const pageSize = 20;
 let job;
 let busy = false;
 let coverUrl;
@@ -88,8 +93,75 @@ async function loadPlaylists(connection) {
   }
 }
 
+function renderChannelVideos() {
+  const pages = Math.max(1,Math.ceil(channelList.length/pageSize));
+  listPage = Math.min(listPage,pages-1);
+  const rows = channelList.slice(listPage*pageSize,(listPage+1)*pageSize).map(video=>{
+    const row = document.createElement('tr');
+    const name = row.insertCell();
+    const link = document.createElement('a');
+    link.href = 'https://studio.youtube.com/video/' + encodeURIComponent(video.id) + '/edit';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = video.title;
+    name.append(link);
+    const date = row.insertCell();
+    if (Number.isFinite(Date.parse(video.date))) {
+      const time = document.createElement('time');
+      time.dateTime = video.date;
+      time.textContent = localeDate(video.date);
+      date.append(time);
+      const label = document.createElement('small');
+      label.textContent = video.dateType;
+      date.append(label);
+    } else {
+      date.textContent = '—';
+    }
+    row.insertCell().textContent = video.scheduled ? 'Đã hẹn công khai' : labels[video.privacy] || 'Chưa rõ';
+    return row;
+  });
+  el('channel-videos-rows').replaceChildren(...rows);
+  el('channel-videos-prev').disabled = listPage === 0;
+  el('channel-videos-next').disabled = listPage+1 >= pages;
+  el('channel-videos-page').textContent = `Trang ${listPage+1}/${pages}`;
+  el('channel-videos-list').hidden = !rows.length;
+}
+
+async function loadChannelVideos() {
+  listRequest?.abort();
+  const connection = channel;
+  el('channel-videos').hidden = el('channel-videos-link').hidden = !connection;
+  el('channel-videos-list').hidden = true;
+  channelList = [];
+  listPage = 0;
+  if (!connection) return;
+  const request = new AbortController();
+  listRequest = request;
+  const refresh = el('channel-videos-refresh');
+  const message = el('channel-videos-status');
+  refresh.disabled = true;
+  message.textContent = 'Đang đọc video của ' + connection.title + '…';
+  try {
+    const result = await readChannelVideos(connection,(url,options)=>api(connection,url,options),request.signal);
+    if (request.signal.aborted) return;
+    channelList = result.videos;
+    message.textContent = (channelList.length ? channelList.length + ' video · Mới nhất trước' : 'Kênh chưa có video hiển thị.') +
+      (result.missing ? ` · YouTube chưa trả chi tiết cho ${result.missing} video.` : '');
+    renderChannelVideos();
+  } catch (error) {
+    if (!request.signal.aborted) message.textContent = error.message;
+  } finally {
+    if (!request.signal.aborted) refresh.disabled = false;
+  }
+}
+
+el('channel-videos-refresh').onclick = loadChannelVideos;
+el('channel-videos-prev').onclick = () => {if(listPage>0) listPage--;renderChannelVideos();};
+el('channel-videos-next').onclick = () => {listPage++;renderChannelVideos();};
+
 async function selectChannel(connection) {
   channel = connection;
+  void loadChannelVideos();
   form.hidden = !channel;
   el('playlists').replaceChildren();
   loadingOptions = Boolean(connection);
@@ -267,6 +339,7 @@ async function submitJob() {
       say(step + ' · ' + progress.value + '%');
     });
     job.complete = true;
+    void loadChannelVideos();
     say(job.settings.status.publishAt ? 'Đã đặt lịch công khai · ' + localeDate(job.settings.status.publishAt) : 'YouTube đã nhận video.');
     el('submit').textContent = 'Chọn video khác';
   } catch (error) {

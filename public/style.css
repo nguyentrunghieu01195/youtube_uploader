@@ -37,3 +37,14 @@ dialog::backdrop{background:#0c0d10ce}
 .channel-controls{display:flex;align-items:end;gap:.75rem;flex-wrap:wrap}
 .channel-controls label{flex:1 1 250px;margin-top:0}
 .channel-controls button{min-height:39px}
+
+.channel-video-panel{margin-top:1rem;scroll-margin-top:1rem}
+.video-heading,.video-pages{display:flex;justify-content:space-between;gap:.6rem;align-items:center;flex-wrap:wrap}
+.video-heading h2{margin:0}
+.video-pages{justify-content:start;margin-top:.85rem}
+.video-table{overflow-x:auto}
+.video-table table{width:100%;border-collapse:collapse;text-align:left}
+.video-table td,.video-table th{padding:.6rem .55rem;border-top:1px solid var(--line)}
+.video-table td:first-child{overflow-wrap:anywhere}
+.video-table td:nth-child(2){min-width:145px}
+.video-table td small{display:block}
