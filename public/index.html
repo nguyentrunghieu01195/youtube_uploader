@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube Uploader</title>
+<link rel="stylesheet" href="/style.css">
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><strong>YouTube Uploader</strong></header>
+<main>
+<h1>Đăng video lên YouTube</h1>
+<section class="channel-panel" aria-labelledby="channel-title">
+  <h2 id="channel-title">Kênh YouTube</h2>
+  <div class="channel-controls">
+    <label>Kênh nhận video <select id="channel" disabled><option value="">Chọn kênh</option></select></label>
+    <button type="button" id="connect">Kết nối thêm kênh</button>
+  </div>
+  <p id="channel-status" class="hint" role="status">Kết nối tài khoản Google rồi chọn kênh nhận video.</p>
+</section>
+<form id="upload" hidden>
+  <section>
+    <h2>Tệp đính kèm</h2>
+    <label>Video MP4 <input type="file" name="video" accept="video/mp4,.mp4" required></label>
+    <label>Định dạng <select name="format"><option value="long">Bản ngang</option><option value="short">Short</option></select></label>
+    <label>Tệp thông tin đăng <input type="file" name="metadata" accept=".md,.txt,text/plain,text/markdown" aria-describedby="meta-help"></label>
+    <p class="hint" id="meta-help">Chọn THONG-TIN-DANG.md để điền tiêu đề, mô tả và thẻ. Bạn có thể sửa sau khi nhập.</p>
+    <label>Ảnh bìa PNG hoặc JPEG <input type="file" name="cover" accept="image/png,image/jpeg,.png,.jpg,.jpeg" aria-describedby="cover-hint"></label>
+    <p id="cover-hint" class="hint">Ảnh ngang 16:9 · Tối đa 2 MB</p>
+    <img id="preview" alt="Xem trước ảnh bìa" hidden>
+  </section>
+  <section>
+    <h2>Thông tin đăng</h2>
+    <label>Tiêu đề <input name="title" maxlength="100" required></label>
+    <label>Mô tả <textarea name="description" rows="6"></textarea></label>
+    <label>Thẻ <input name="tags" placeholder="Phân cách bằng dấu phẩy"></label>
+    <div class="pair">
+      <label>Danh mục <select name="category"><option value="24">Giải trí</option></select></label>
+      <label>Đối tượng <select name="audience"><option value="no">Không dành cho trẻ em</option><option value="yes">Dành cho trẻ em</option></select></label>
+      <label>Khai báo nội dung AI <select name="ai"><option value="yes">Có</option><option value="no">Không</option></select></label>
+      <label>Quyền riêng tư <select name="privacy"><option value="private">Riêng tư</option><option value="unlisted">Không công khai</option><option value="public">Công khai</option><option value="scheduled">Hẹn giờ công khai</option></select></label>
+    </div>
+    <label id="schedule" hidden>Giờ công khai <input name="publishAt" type="datetime-local"><small id="timezone"></small></label>
+    <fieldset><legend>Danh sách phát</legend><div id="playlists" class="hint">Kết nối YouTube để hiện danh sách phát.</div></fieldset>
+    <details><summary>Tùy chọn khác</summary>
+      <label>Giấy phép <select name="license"><option value="youtube">YouTube chuẩn</option><option value="creativeCommon">Creative Commons</option></select></label>
+      <label class="check"><input name="embed" type="checkbox" checked> Cho phép nhúng</label>
+      <label class="check"><input name="notify" type="checkbox" checked> Thông báo người đăng ký</label>
+    </details>
+  </section>
+  <footer>
+    <button id="submit" type="submit" disabled>Tải lên YouTube</button>
+    <button id="retry" type="button" hidden>Tiếp tục</button>
+    <button id="skip" type="button" hidden>Tiếp tục bỏ qua ảnh bìa</button>
+    <progress id="progress" max="100" value="0" hidden aria-label="Tiến độ tải lên"></progress>
+    <p id="message" role="status"></p>
+    <a id="studio" hidden target="_blank" rel="noopener noreferrer">Mở video trong YouTube Studio ↗</a>
+  </footer>
+</form>
+<dialog id="review"><h2>Xác nhận tải lên</h2><p id="review-text"></p><form method="dialog"><button value="cancel" autofocus>Quay lại</button> <button value="upload">Tải lên YouTube</button></form></dialog>
+</main>
+</body>
+</html>
